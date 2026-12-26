@@ -1,0 +1,66 @@
+{% set currentRoute = app.request.attributes.get('_route') ?? '' %}
+
+<ul class="nav flex-column">
+    {% if route_exists('admin_dashboard') %}
+        <li class="nav-item">
+            <a class="nav-link {{ currentRoute == 'admin_dashboard' ? 'active' }}" href="{{ path('admin_dashboard') }}">
+                <i class="bi bi-speedometer2 me-2"></i>Tableau de bord
+            </a>
+        </li>
+    {% endif %}
+
+    <li class="nav-item mt-2 mb-1 px-2">
+        <span class="text-uppercase text-secondary small fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.06em;">Catalogue</span>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{ currentRoute starts with 'admin_event' ? 'active' }}" href="{{ path('admin_event_index') }}">
+            <i class="bi bi-calendar-event me-2"></i>Événements
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{ currentRoute starts with 'admin_type_ticket' ? 'active' }}" href="{{ path('admin_type_ticket_index') }}">
+            <i class="bi bi-ticket-perforated me-2"></i>Types de billets
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{ currentRoute starts with 'admin_category' ? 'active' }}" href="{{ path('admin_category_index') }}">
+            <i class="bi bi-tags me-2"></i>Catégories
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{ currentRoute starts with 'admin_venue' ? 'active' }}" href="{{ path('admin_venue_index') }}">
+            <i class="bi bi-geo-alt me-2"></i>Lieux
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{ currentRoute starts with 'admin_zone' ? 'active' }}" href="{{ path('admin_zone_index') }}">
+            <i class="bi bi-grid-3x3-gap me-2"></i>Zones
+        </a>
+    </li>
+
+    {% if route_exists('admin_order_index') or route_exists('admin_user_index') %}
+        <li class="nav-item mt-3 mb-1 px-2">
+            <span class="text-uppercase text-secondary small fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.06em;">Exploitation</span>
+        </li>
+        {% if route_exists('admin_order_index') %}
+            <li class="nav-item">
+                <a class="nav-link {{ currentRoute starts with 'admin_order' ? 'active' }}" href="{{ path('admin_order_index') }}">
+                    <i class="bi bi-receipt me-2"></i>Commandes
+                </a>
+            </li>
+        {% endif %}
+        {% if route_exists('admin_user_index') %}
+            <li class="nav-item">
+                <a class="nav-link {{ currentRoute starts with 'admin_user' ? 'active' }}" href="{{ path('admin_user_index') }}">
+                    <i class="bi bi-people me-2"></i>Utilisateurs
+                </a>
+            </li>
+        {% endif %}
+    {% endif %}
+
+    <li class="nav-item mt-3 pt-3 border-top border-secondary border-opacity-25">
+        <a class="nav-link" href="{{ path('app_home') }}">
+            <i class="bi bi-arrow-left-circle me-2"></i>Retour au site
+        </a>
+    </li>
+</ul>

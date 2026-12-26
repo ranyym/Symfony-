@@ -1,0 +1,123 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ event.titre }} — Administration TuniPass{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <a href="{{ path('admin_event_index') }}" class="text-decoration-none small"><i class="bi bi-arrow-left me-1"></i>Retour aux événements</a>
+        <h1 class="h3 fw-bold mt-1 mb-1">{{ event.titre }}</h1>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="badge bg-light text-dark border">{{ event.category.nom }}</span>
+            <span class="badge rounded-pill {{ event.statut.badgeClass }}">{{ event.statut.label }}</span>
+            <span class="small text-muted"><i class="bi bi-calendar3 me-1"></i>{{ event.date|date('d/m/Y à H:i') }}</span>
+            <span class="small text-muted"><i class="bi bi-geo-alt me-1"></i>{{ event.venue.nom }} ({{ event.venue.ville }})</span>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ path('app_event_show', {id: event.id}) }}" class="btn btn-outline-secondary rounded-pill px-3" target="_blank">
+            <i class="bi bi-box-arrow-up-right me-1"></i>Fiche publique
+        </a>
+        <a href="{{ path('admin_event_edit', {id: event.id}) }}" class="btn btn-outline-primary rounded-pill px-3">
+            <i class="bi bi-pencil me-1"></i>Modifier
+        </a>
+        <a href="{{ path('admin_type_ticket_new', {event: event.id}) }}" class="btn btn-tp-primary rounded-pill px-3">
+            <i class="bi bi-plus-lg me-1"></i>Ajouter un tarif
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card p-3 h-100">
+            <div class="small text-muted mb-1">Capacité mise en vente</div>
+            <div class="fs-3 fw-bold">{{ event.totalPlaces }} <small class="fs-6 text-muted">places</small></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card p-3 h-100">
+            <div class="small text-muted mb-1">Billets vendus</div>
+            <div class="fs-3 fw-bold text-success">{{ event.totalVendu }} <small class="fs-6 text-muted">({{ event.placesRestantesTotales }} rest.)</small></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card p-3 h-100">
+            <div class="small text-muted mb-1">Taux de remplissage</div>
+            <div class="fs-3 fw-bold text-primary">{{ event.tauxRemplissage }}%</div>
+            <div class="progress mt-2" style="height: 6px;">
+                <div class="progress-bar bg-primary" style="width: {{ event.tauxRemplissage }}%;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="stat-card overflow-hidden h-100">
+            {% if event.affiche %}
+                <img src="{{ asset('uploads/events/' ~ event.affiche) }}" alt="{{ event.titre }}" class="w-100 object-fit-cover" style="max-height: 260px;">
+            {% endif %}
+            <div class="p-4">
+                <h5 class="fw-bold mb-2">Description</h5>
+                <p class="text-muted small mb-0" style="white-space: pre-line;">{{ event.description }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="stat-card overflow-hidden">
+            <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0"><i class="bi bi-ticket-perforated text-danger me-2"></i>Types de billets ({{ event.typeTickets|length }})</h5>
+                <a href="{{ path('admin_type_ticket_new', {event: event.id}) }}" class="btn btn-sm btn-tp-primary rounded-pill px-3">
+                    <i class="bi bi-plus-lg me-1"></i>Ajouter
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Intitulé</th>
+                            <th>Zone</th>
+                            <th class="text-end">Prix</th>
+                            <th class="text-center">Vendus / Total</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tt in event.typeTickets %}
+                            <tr>
+                                <td class="ps-4 fw-semibold">{{ tt.nom }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ tt.zone.nom }}</span></td>
+                                <td class="text-end fw-semibold">{{ tt.prix }} TND</td>
+                                <td class="text-center">
+                                    <span class="fw-semibold">{{ tt.totalVendu }}</span> / {{ tt.quantiteTotale }}
+                                    <div class="small text-muted">{{ tt.calculerPlacesRestantes }} rest.</div>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="{{ path('admin_type_ticket_edit', {id: tt.id}) }}" class="btn btn-sm btn-outline-primary rounded-pill" title="Modifier">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form method="post" action="{{ path('admin_type_ticket_delete', {id: tt.id}) }}" onsubmit="return confirm('Supprimer ce type de billet ?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete_type_ticket_' ~ tt.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Supprimer">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    Aucun tarif configuré pour cet événement.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

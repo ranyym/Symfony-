@@ -1,0 +1,33 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ isEdit ? 'Modifier la catégorie' : 'Nouvelle catégorie' }} — Administration TuniPass{% endblock %}
+
+{% block body %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            <i class="bi bi-tags text-danger me-2"></i>{{ isEdit ? 'Modifier la catégorie' : 'Nouvelle catégorie' }}
+        </h1>
+        <p class="text-muted small mb-0">
+            <a href="{{ path('admin_category_index') }}" class="text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Retour à la liste des catégories</a>
+        </p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="stat-card p-4">
+            {{ form_start(form) }}
+            <div class="mb-3">{{ form_row(form.nom) }}</div>
+            <div class="mb-4">{{ form_row(form.description) }}</div>
+            <div class="d-flex justify-content-between">
+                <a href="{{ path('admin_category_index') }}" class="btn btn-outline-secondary rounded-pill px-4">Annuler</a>
+                <button type="submit" class="btn btn-tp-primary rounded-pill px-4">
+                    <i class="bi bi-check-lg me-1"></i>{{ isEdit ? 'Enregistrer' : 'Créer la catégorie' }}
+                </button>
+            </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+</div>
+{% endblock %}

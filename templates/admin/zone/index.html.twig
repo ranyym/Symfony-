@@ -1,0 +1,89 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Zones — Administration TuniPass{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1"><i class="bi bi-grid-3x3-gap text-danger me-2"></i>Zones</h1>
+        <p class="text-muted small mb-0">Découpez chaque lieu en zones (Gradins, VIP, Orchestre…) sans dépasser sa capacité maximale.</p>
+    </div>
+    <a href="{{ path('admin_zone_new', selectedVenueId ? {venue: selectedVenueId} : {}) }}" class="btn btn-tp-primary rounded-pill px-4">
+        <i class="bi bi-plus-lg me-1"></i>Nouvelle zone
+    </a>
+</div>
+
+<div class="stat-card p-3 mb-3">
+    <form method="get" action="{{ path('admin_zone_index') }}" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label for="filter-venue" class="form-label small fw-semibold text-muted mb-1">Filtrer par lieu</label>
+            <select id="filter-venue" name="venue" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">Tous les lieux</option>
+                {% for venue in venues %}
+                    <option value="{{ venue.id }}" {{ selectedVenueId == venue.id ? 'selected' }}>{{ venue.nom }} ({{ venue.ville }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% if selectedVenueId %}
+            <div class="col-auto">
+                <a href="{{ path('admin_zone_index') }}" class="btn btn-sm btn-outline-secondary rounded-pill">Réinitialiser</a>
+            </div>
+        {% endif %}
+    </form>
+</div>
+
+<div class="stat-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">#</th>
+                    <th>Nom de la zone</th>
+                    <th>Lieu</th>
+                    <th class="text-center">Capacité</th>
+                    <th class="text-center">Types de billets</th>
+                    <th class="text-end pe-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for zone in zones %}
+                    <tr>
+                        <td class="ps-4 text-muted small">{{ zone.id }}</td>
+                        <td class="fw-semibold">{{ zone.nom }}</td>
+                        <td>
+                            <span class="fw-medium">{{ zone.venue.nom }}</span>
+                            <div class="small text-muted">{{ zone.venue.ville }} — max {{ zone.venue.capaciteMax }} pl.</div>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">{{ zone.capacite }} pl.</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-light text-dark border">{{ zone.typeTickets|length }}</span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="d-inline-flex gap-1">
+                                <a href="{{ path('admin_zone_edit', {id: zone.id}) }}" class="btn btn-sm btn-outline-primary rounded-pill" title="Modifier">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="post" action="{{ path('admin_zone_delete', {id: zone.id}) }}" onsubmit="return confirm('Supprimer cette zone ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_zone_' ~ zone.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Supprimer">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-grid-3x3-gap display-6 d-block mb-2"></i>
+                            Aucune zone trouvée.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

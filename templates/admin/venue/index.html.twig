@@ -1,0 +1,80 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Lieux — Administration TuniPass{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1"><i class="bi bi-geo-alt text-danger me-2"></i>Lieux</h1>
+        <p class="text-muted small mb-0">Gérez les salles, théâtres et complexes accueillant les événements.</p>
+    </div>
+    <a href="{{ path('admin_venue_new') }}" class="btn btn-tp-primary rounded-pill px-4">
+        <i class="bi bi-plus-lg me-1"></i>Nouveau lieu
+    </a>
+</div>
+
+<div class="stat-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">#</th>
+                    <th>Nom</th>
+                    <th>Ville</th>
+                    <th>Adresse</th>
+                    <th class="text-center">Capacité max</th>
+                    <th class="text-center">Zones</th>
+                    <th class="text-center">Événements</th>
+                    <th class="text-end pe-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for venue in venues %}
+                    {% set usedCap = venue.capaciteZonesUtilisee %}
+                    <tr>
+                        <td class="ps-4 text-muted small">{{ venue.id }}</td>
+                        <td class="fw-semibold">{{ venue.nom }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ venue.ville }}</span></td>
+                        <td class="text-muted small">{{ venue.adresse }}</td>
+                        <td class="text-center">
+                            <span class="fw-semibold">{{ venue.capaciteMax }}</span>
+                            <div class="small text-muted">{{ usedCap }} attribuées</div>
+                        </td>
+                        <td class="text-center">
+                            <a href="{{ path('admin_zone_index', {venue: venue.id}) }}" class="badge bg-info text-dark text-decoration-none">
+                                {{ venue.zones|length }} zone(s)
+                            </a>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-light text-dark border">{{ venue.events|length }}</span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="d-inline-flex gap-1">
+                                <a href="{{ path('admin_zone_new', {venue: venue.id}) }}" class="btn btn-sm btn-outline-success rounded-pill" title="Ajouter une zone">
+                                    <i class="bi bi-grid-3x3-gap"></i>
+                                </a>
+                                <a href="{{ path('admin_venue_edit', {id: venue.id}) }}" class="btn btn-sm btn-outline-primary rounded-pill" title="Modifier">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="post" action="{{ path('admin_venue_delete', {id: venue.id}) }}" onsubmit="return confirm('Supprimer ce lieu et ses zones associées ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_venue_' ~ venue.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Supprimer">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="bi bi-geo-alt display-6 d-block mb-2"></i>
+                            Aucun lieu enregistré pour le moment.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

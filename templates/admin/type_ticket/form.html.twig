@@ -1,0 +1,40 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ isEdit ? 'Modifier le tarif' : 'Nouveau tarif' }} — Administration TuniPass{% endblock %}
+
+{% block body %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">
+        <i class="bi bi-ticket-perforated text-danger me-2"></i>{{ isEdit ? 'Modifier le type de billet' : 'Nouveau type de billet' }}
+    </h1>
+    <p class="text-muted small mb-0">
+        <a href="{{ path('admin_type_ticket_index') }}" class="text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Retour à la liste des tarifs</a>
+    </p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="stat-card p-4">
+            <div class="alert alert-info border-0 rounded-3 small mb-4">
+                <i class="bi bi-info-circle me-2"></i>
+                La zone sélectionnée doit appartenir au lieu de l'événement, et la somme des quotas d'une même zone ne peut pas dépasser sa capacité.
+            </div>
+            {{ form_start(form) }}
+            <div class="row g-3">
+                <div class="col-md-6">{{ form_row(form.event) }}</div>
+                <div class="col-md-6">{{ form_row(form.zone) }}</div>
+                <div class="col-md-6">{{ form_row(form.nom) }}</div>
+                <div class="col-md-3">{{ form_row(form.prix) }}</div>
+                <div class="col-md-3">{{ form_row(form.quantiteTotale) }}</div>
+            </div>
+            <div class="d-flex justify-content-between mt-4">
+                <a href="{{ path('admin_type_ticket_index') }}" class="btn btn-outline-secondary rounded-pill px-4">Annuler</a>
+                <button type="submit" class="btn btn-tp-primary rounded-pill px-4">
+                    <i class="bi bi-check-lg me-1"></i>{{ isEdit ? 'Enregistrer' : 'Créer le tarif' }}
+                </button>
+            </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+</div>
+{% endblock %}
