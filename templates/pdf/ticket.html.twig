@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>E-Billet {{ ticket.numTicket }} — TuniPass</title>
+    <style>
+        @page { margin: 24px; }
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            color: #0f172a;
+            font-size: 12px;
+            margin: 0;
+            padding: 0;
+        }
+        .ticket-card {
+            border: 2px solid #081226;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .ticket-header {
+            background-color: #081226;
+            color: #ffffff;
+            padding: 18px 22px;
+            border-bottom: 4px solid #d92638;
+        }
+        .brand {
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+        .brand-gold { color: #f59e0b; }
+        .ticket-body {
+            padding: 20px 22px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .meta-label {
+            font-size: 9px;
+            text-transform: uppercase;
+            color: #64748b;
+            font-weight: bold;
+            padding-bottom: 2px;
+        }
+        .meta-value {
+            font-size: 12px;
+            font-weight: bold;
+            color: #0f172a;
+            padding-bottom: 12px;
+        }
+        .event-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #081226;
+            margin: 0 0 14px 0;
+        }
+        .badge {
+            display: inline-block;
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #081226;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .qr-cell {
+            width: 170px;
+            text-align: center;
+            vertical-align: middle;
+            border-left: 2px dashed #cbd5e1;
+            padding-left: 18px;
+        }
+        .qr-img {
+            width: 145px;
+            height: 145px;
+        }
+        .ticket-num {
+            font-family: DejaVu Sans Mono, monospace;
+            font-size: 10px;
+            color: #334155;
+            margin-top: 6px;
+        }
+        .ticket-footer {
+            background-color: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            padding: 12px 22px;
+            font-size: 10px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    {% set tt = ticket.typeTicket %}
+    {% set event = tt.event %}
+    {% set order = ticket.order %}
+
+    <div class="ticket-card">
+        <div class="ticket-header">
+            <table>
+                <tr>
+                    <td>
+                        <span class="brand">Tuni<span class="brand-gold">Pass</span></span>
+                        <div style="font-size: 10px; color: #cbd5e1; margin-top: 2px;">E-BILLET OFFICIEL · BILLETTERIE SÉCURISÉE</div>
+                    </td>
+                    <td style="text-align: right; font-size: 11px;">
+                        <div style="color: #f59e0b; font-weight: bold;">{{ order.reference }}</div>
+                        <div style="color: #cbd5e1;">Émis le {{ order.dateCommande|date('d/m/Y') }}</div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="ticket-body">
+            <table>
+                <tr>
+                    <td style="vertical-align: top; padding-right: 18px;">
+                        <span class="badge">{{ event.category.nom }}</span>
+                        <h1 class="event-title">{{ event.titre }}</h1>
+
+                        <table>
+                            <tr>
+                                <td style="width: 50%;">
+                                    <div class="meta-label">Date &amp; heure</div>
+                                    <div class="meta-value">{{ event.date|date('d/m/Y à H:i') }}</div>
+                                </td>
+                                <td style="width: 50%;">
+                                    <div class="meta-label">Lieu</div>
+                                    <div class="meta-value">{{ event.venue.nom }} ({{ event.venue.ville }})</div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    <div class="meta-label">Adresse</div>
+                                    <div class="meta-value">{{ event.venue.adresse }}</div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="meta-label">Catégorie de billet</div>
+                                    <div class="meta-value">{{ tt.nom }}</div>
+                                </td>
+                                <td>
+                                    <div class="meta-label">Zone / Place</div>
+                                    <div class="meta-value">{{ tt.zone.nom }} · {{ ticket.numPlace }}</div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="meta-label">Titulaire</div>
+                                    <div class="meta-value">{{ order.user.nomComplet }}</div>
+                                </td>
+                                <td>
+                                    <div class="meta-label">Prix payé</div>
+                                    <div class="meta-value" style="color: #d92638; font-size: 14px;">{{ ticket.prixUnitaire }} TND</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td class="qr-cell">
+                        <img src="{{ qrDataUri }}" alt="QR Code" class="qr-img">
+                        <div class="ticket-num">{{ ticket.numTicket }}</div>
+                        <div style="font-size: 9px; color: #64748b; margin-top: 4px;">Présentez ce QR code à l'entrée</div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="ticket-footer">
+            Ce billet électronique est nominatif et unique. Il ne peut être scanné qu'une seule fois à l'entrée de l'événement. TuniPass Tunisie.
+        </div>
+    </div>
+</body>
+</html>

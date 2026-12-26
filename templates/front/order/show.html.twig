@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande {{ order.reference }} — TuniPass{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="mb-3">
+        <a href="{{ path('app_order_index') }}" class="text-decoration-none small">
+            <i class="bi bi-arrow-left me-1"></i>Retour à mes commandes
+        </a>
+    </div>
+
+    <div class="tp-card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h1 class="h4 fw-bold mb-0 font-monospace">{{ order.reference }}</h1>
+                    <span class="badge rounded-pill {{ order.statut.badgeClass }} px-3 py-2">{{ order.statut.label }}</span>
+                </div>
+                <div class="small text-muted">
+                    Passée le {{ order.dateCommande|date('d/m/Y à H:i') }} · {{ order.tickets|length }} billet(s) · Total :
+                    <strong class="text-dark">{{ order.montantTotal }} TND</strong>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                {% if order.statut.value == 'paye' %}
+                    <a href="{{ path('app_order_pdf', {id: order.id}) }}" class="btn btn-tp-primary rounded-pill px-4">
+                        <i class="bi bi-file-earmark-pdf me-1"></i>Télécharger tous les e-billets (PDF)
+                    </a>
+                {% endif %}
+                {% if order.isCancellable %}
+                    <form method="post" action="{{ path('app_order_cancel', {id: order.id}) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir annuler cette commande ? Les places seront libérées.');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('order_cancel_' ~ order.id) }}">
+                        <button type="submit" class="btn btn-outline-danger rounded-pill px-3">
+                            <i class="bi bi-x-circle me-1"></i>Annuler la commande
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <h5 class="fw-bold mb-3"><i class="bi bi-qr-code-scan text-danger me-2"></i>Mes billets ({{ order.tickets|length }})</h5>
+
+    <div class="row g-4">
+        {% for ticket in order.tickets %}
+            {% set tt = ticket.typeTicket %}
+            {% set event = tt.event %}
+            <div class="col-md-6">
+                <div class="tp-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div class="row g-3 align-items-center">
+                        <div class="{{ order.statut.value == 'paye' ? 'col-8' : 'col-12' }}">
+                            <span class="badge bg-light text-dark border mb-2">{{ event.category.nom }}</span>
+                            <h5 class="fw-bold mb-1">{{ event.titre }}</h5>
+                            <div class="small text-muted mb-2">
+                                <div><i class="bi bi-calendar3 text-danger me-1"></i>{{ event.date|date('d/m/Y à H:i') }}</div>
+                                <div><i class="bi bi-geo-alt text-primary me-1"></i>{{ event.venue.nom }} ({{ event.venue.ville }})</div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 small mt-2">
+                                <span class="badge bg-dark-subtle text-dark">{{ tt.nom }}</span>
+                                <span class="badge bg-info-subtle text-dark">Zone : {{ tt.zone.nom }}</span>
+                                <span class="badge bg-warning-subtle text-dark">Place : {{ ticket.numPlace }}</span>
+                            </div>
+                        </div>
+                        {% if order.statut.value == 'paye' and qrCodes[ticket.id] is defined %}
+                            <div class="col-4 text-center">
+                                <img src="{{ qrCodes[ticket.id] }}" alt="QR {{ ticket.numTicket }}" class="img-fluid border rounded-3 p-1 bg-white">
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 mt-3 border-top">
+                        <div>
+                            <div class="small text-muted font-monospace">{{ ticket.numTicket }}</div>
+                            <div class="fw-bold">{{ ticket.prixUnitaire }} TND</div>
+                        </div>
+                        {% if order.statut.value == 'paye' %}
+                            <a href="{{ path('app_ticket_pdf', {id: ticket.id}) }}" class="btn btn-sm btn-tp-navy rounded-pill px-3">
+                                <i class="bi bi-download me-1"></i>Billet PDF
+                            </a>
+                        {% else %}
+                            <span class="badge {{ order.statut.badgeClass }}">{{ order.statut.label }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

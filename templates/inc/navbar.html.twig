@@ -23,7 +23,7 @@
                 {% endif %}
                 {% if is_granted('ROLE_ADMIN') %}
                     <li class="nav-item">
-                        <a class="nav-link text-warning" href="{{ path('admin_dashboard') }}">
+                        <a class="nav-link text-warning" href="{{ route_exists('admin_dashboard') ? path('admin_dashboard') : path('admin_event_index') }}">
                             <i class="bi bi-speedometer2 me-1"></i>Administration
                         </a>
                     </li>
@@ -34,7 +34,7 @@
                     <a class="btn btn-outline-light btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-2" href="{{ path('app_cart_index') }}">
                         <i class="bi bi-bag"></i>
                         <span>Panier</span>
-                        <span id="nav-cart-badge" class="badge rounded-pill bg-danger">0</span>
+                        <span id="nav-cart-badge" class="badge rounded-pill bg-danger">{{ cart_count() }}</span>
                     </a>
                 </li>
                 {% if app.user %}
