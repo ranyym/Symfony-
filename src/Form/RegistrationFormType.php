@@ -21,11 +21,11 @@ class RegistrationFormType extends AbstractType
         $builder
             ->add('prenom', TextType::class, [
                 'label' => 'Prénom',
-                'attr' => ['placeholder' => 'Ex. Ranim'],
+                'attr' => ['placeholder' => 'Ex. Amine'],
             ])
             ->add('nom', TextType::class, [
                 'label' => 'Nom',
-                'attr' => ['placeholder' => 'Ex. Ferjaoui'],
+                'attr' => ['placeholder' => 'Ex. Ben Ali'],
             ])
             ->add('email', EmailType::class, [
                 'label' => 'Adresse e-mail',

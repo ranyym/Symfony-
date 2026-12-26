@@ -27,8 +27,8 @@ class AppFixtures extends Fixture
     {
         $admin = (new User())
             ->setEmail('admin@TuniPass.tn')
-            ->setNom('Ferjaoui')
-            ->setPrenom('Ranim')
+            ->setNom('123')
+            ->setPrenom('admin')
             ->setTelephone('+216 20 100 200')
             ->setRoles(['ROLE_ADMIN']);
         $admin->setPassword($this->passwordHasher->hashPassword($admin, 'Admin123!'));
